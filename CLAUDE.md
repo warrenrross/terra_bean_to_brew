@@ -28,6 +28,10 @@ terraform apply -var-file=environments/dev.tfvars
 | Resource group stays `rg-beantobrew-<env>` | A `wross` owner prefix was tried (6893f60) then reverted (0b08ced) to keep the already-working dev group. Subscription is shared with other students, but `beantobrew` is specific to this project (clashes seen were from generic names), so no owner prefix is needed, including for prod |
 | App served by a small `server.js` added at deploy time | Bean_to_Brew is pure static; zip (index.html, css, js, data, pages, assets + server.js + package.json; first deploy omitted pages/ and assets/ so nav links 404'd, fixed) is built outside the app repo and pushed with `az webapp deploy --type zip` |
 | Dev SKU stays F1 | Guide convention; F1 works in denmarkeast |
+| AWS and GCP live in `aws/` and `gcp/` subfolders | Assignment requires Terraform for all three clouds (AWS/GCP written, not deployed: school gave no access). Subfolders keep Azure's root state/workspaces and commands intact |
+| AWS = Elastic Beanstalk (Node 22, single instance) + S3 + IAM roles; GCP = App Engine standard + GCS + Cloud Logging bucket | Closest 1:1 match to App Service + Node web app, so the same `server.js` zip works. Optional RDS / Cloud SQL behind `enable_sql` / `enable_postgres`, default off |
+| GCP uses one existing project per environment (`project_id` in tfvars, `CHANGE-ME-` placeholders) | Project = resource group analogue; App Engine allows one app per project and cannot be deleted |
+| App source stays in the separate Bean_to_Brew repo, linked from the README | User chose link-only over submodule/copy |
 
 ## Known Issues
 | Issue | Status | Notes |
@@ -41,7 +45,9 @@ terraform apply -var-file=environments/dev.tfvars
 | Dev + prod environments | TORN DOWN | Both applied and deployed 2026-11-06 (all pages 200), then destroyed. User manually verified in the portal that everything is gone; Claude could not check `az group list` (PIM role had expired). Terraform `dev` state may still list `azurerm_resource_group.rg`; if so run `terraform destroy` in `dev` or `terraform state rm azurerm_resource_group.rg` |
 
 ## Pending Tasks
-None. Project complete. To redeploy: `terraform workspace select <env>`, `terraform apply -var-file=environments/<env>.tfvars`, then deploy the site with `skills/zip-deploy-static-site-azure/` (activate the PIM role first).
+- Commit and push the AWS/GCP folders (written 2026-12-11, awaiting user go-ahead). AWS/GCP are `terraform validate`-clean only; never planned or applied.
+
+Azure: project complete. To redeploy: `terraform workspace select <env>`, `terraform apply -var-file=environments/<env>.tfvars`, then deploy the site with `skills/zip-deploy-static-site-azure/` (activate the PIM role first).
 
 ## Session History
 | Date | Work Done |
@@ -52,3 +58,4 @@ None. Project complete. To redeploy: `terraform workspace select <env>`, `terraf
 | 2026-11-06 (later) | Applied prod (7 resources), deployed same zip, both sites return 200 with Bean to Brew content |
 | 2026-11-06 (end) | Fixed 404 nav (deploy zip had omitted pages/ and assets/), asked to take everything down: destroy plans shown (7+7), destroys left to the user because auto mode blocks blind applies; wrap-up |
 | 2026-11-06 (final) | Added `skills/zip-deploy-static-site-azure/` skill; dev and prod destroyed, teardown verified manually by the user; project complete |
+| 2026-12-11 | Azure submitted. Added `aws/` and `gcp/` translations (validate only, clearly marked NOT DEPLOYED) with per-cloud READMEs, root README index |
