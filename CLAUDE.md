@@ -45,7 +45,7 @@ terraform apply -var-file=environments/dev.tfvars
 | Dev + prod environments | TORN DOWN | Both applied and deployed 2026-11-06 (all pages 200), then destroyed. User manually verified in the portal that everything is gone; Claude could not check `az group list` (PIM role had expired). Terraform `dev` state may still list `azurerm_resource_group.rg`; if so run `terraform destroy` in `dev` or `terraform state rm azurerm_resource_group.rg` |
 
 ## Pending Tasks
-- Commit and push the AWS/GCP folders (written 2026-12-11, awaiting user go-ahead). AWS/GCP are `terraform validate`-clean only; never planned or applied.
+None. Azure, AWS and GCP are all submitted (AWS/GCP pushed in 7d2b573; `terraform validate`-clean only, never planned or applied, and every file says so). If the instructor gives AWS/GCP access, plan/apply them and fix whatever breaks (GCP `sql_tier` for SQL Server Express is a known guess).
 
 Azure: project complete. To redeploy: `terraform workspace select <env>`, `terraform apply -var-file=environments/<env>.tfvars`, then deploy the site with `skills/zip-deploy-static-site-azure/` (activate the PIM role first).
 
@@ -58,4 +58,4 @@ Azure: project complete. To redeploy: `terraform workspace select <env>`, `terra
 | 2026-11-06 (later) | Applied prod (7 resources), deployed same zip, both sites return 200 with Bean to Brew content |
 | 2026-11-06 (end) | Fixed 404 nav (deploy zip had omitted pages/ and assets/), asked to take everything down: destroy plans shown (7+7), destroys left to the user because auto mode blocks blind applies; wrap-up |
 | 2026-11-06 (final) | Added `skills/zip-deploy-static-site-azure/` skill; dev and prod destroyed, teardown verified manually by the user; project complete |
-| 2026-12-11 | Azure submitted. Added `aws/` and `gcp/` translations (validate only, clearly marked NOT DEPLOYED) with per-cloud READMEs, root README index |
+| 2026-12-11 | Azure submitted. Added `aws/` and `gcp/` translations (validate only, clearly marked NOT DEPLOYED) with per-cloud READMEs, root README index; committed and pushed to main (7d2b573) |
